@@ -1,3 +1,14 @@
+export interface MainframeData {
+  logon?: string;
+  documentBase?: string;
+}
+
+export interface UserContext {
+  id: string;
+  mainframe?: MainframeData;
+  // Outros campos futuros do usuário (ex: role, agency, etc.)
+}
+
 /**
  * Formato de cada item retornado pela fake API, já no idioma solicitado
  * via header Accept-Language. Diferente dos textos fixos da tela (que

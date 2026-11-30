@@ -10,6 +10,7 @@ import { TourGuideService } from '../../../shared/components/tour-guide/tour-gui
 import { TourStep } from '../../../shared/components/tour-guide/tour-guide.types';
 import { TourOrchestratorService } from '../../../shared/components/tour-guide/tour-guide-orchestrator.service';
 import { TourGuide } from './../../../shared/components/tour-guide/tour-guide';
+import { UserContext } from './interfaces/home-item.interface';
 
 
 @Component({
@@ -25,7 +26,14 @@ export class Home {
   private tourOrchestratorService = inject(TourOrchestratorService);
 
   protected tourService = inject(TourGuideService);
-  protected currentUser = signal('JCS1234');
+  //protected currentUser = signal('33000147000101');
+  protected readonly currentUser = signal<UserContext>({
+    id: '123',
+    mainframe: {
+      logon: 'HOM9479', // Não está na flag
+      documentBase: '33000147000101', // Está na flag -> vai liberar!
+    },
+  });
   protected items = toSignal(this.store.select(HomeLanguageState.items), { initialValue: [] });
   protected loading = toSignal(this.store.select(HomeLanguageState.loading), {
     initialValue: false,

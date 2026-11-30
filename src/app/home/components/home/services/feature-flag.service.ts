@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
-import { FeatureFlags, HarnessFFEvaluation } from '../interfaces/home-item.interface';
+import { FeatureFlags, HarnessFFEvaluation, UserContext } from '../interfaces/home-item.interface';
 import { firstValueFrom } from 'rxjs';
 import { isValueInList, normalizeString } from '../../../../shared/utils/string.utils';
 
@@ -46,8 +46,8 @@ export class FeatureFlagService {
   }
 
   // Verifica se o usuário atual está na lista de logons separados por vírgula.
-  isLogonEnabled(flagKey: string, currentLogon: string): boolean {
-    console.log(':: FF isLogonEnabled com flagKey:', flagKey, ', e currentLogon:', currentLogon);
+  isLogonEnabled(flagKey: string, currentUser: UserContext ): boolean {
+    if (!currentUser) return false;
 
     const rawListLogons = this.getStringFlag(flagKey);
     console.log(':: FF isLogonEnabled com rawLogonList:', rawListLogons);
@@ -64,8 +64,17 @@ export class FeatureFlagService {
     const logonsArray = rawListLogons.split(',');
     console.log(":: FF isLogonEnabled com logonsArray = ", logonsArray);
 
-    // isValueInList normaliza (trim + lowercase) cada item antes de comparar
-    const verify = isValueInList(logonsArray, currentLogon);
+    // 1. Extrai o que o usuário tem (seja string antiga ou o objeto UserContext)
+  const userIdentifiers: string[] = typeof currentUser === 'string'
+    ? [currentUser]
+    : [currentUser.mainframe?.logon, currentUser.mainframe?.documentBase].filter((val): val is string => Boolean(val));
+
+
+    // 2. Testa cada identificador (logon e depois documentBase) na sua função que já existe!
+    // O .some() para na primeira que der true (curto-circuito, bem otimizado)
+    const verify = userIdentifiers.some((identifier) =>
+      isValueInList(logonsArray, identifier)
+    );
     console.log(":: FF isLogonEnabled com verify = ", verify);
     return verify;
   }
