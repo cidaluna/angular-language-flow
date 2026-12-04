@@ -60,23 +60,67 @@ export class FeatureFlagService {
       return false;
     }
 
-    // Transforma a string do Harness "Cida, João, UBS1234" num array de strings
+    // Recupera o logon
+    const logon = currentUser.mainframe?.logon;
+    if (!logon?.trim()) return false;
+
     const logonsArray = rawListLogons.split(',');
-    console.log(":: FF isLogonEnabled com logonsArray = ", logonsArray);
 
-    // 1. Extrai o que o usuário tem (seja string antiga ou o objeto UserContext)
-  const userIdentifiers: string[] = typeof currentUser === 'string'
-    ? [currentUser]
-    : [currentUser.mainframe?.logon, currentUser.mainframe?.documentBase].filter((val): val is string => Boolean(val));
+    return isValueInList(logonsArray, logon);
+  }
+
+  // Remove pontuação do CNPJ, padroniza as letras e recupera os 8 primeiros caracteres
+  private normalizeCnpjRoot(value: string): string {
+    const normalized = value
+      .trim()
+      .toLowerCase()
+      .replace(/[./-]/g, '');
+
+    const isRoot = /^[A-Z0-9]{8}$/.test(normalized);
+    const isFullCnpj =  /^[A-Z0-9]{12}[0-9]{2}$/.test(normalized);
+
+    if (!isRoot && !isFullCnpj) {
+      return '';
+    }
+    return normalized.slice(0,8);
+  }
+
+  // Verifica se o cnpj atual está na lista de cnpj separados por vírgula.
+  isCnpjEnabled(flagKey: string, currentUser: UserContext ): boolean {
+    if (!currentUser) return false;
+
+    const rawListCnpjs = this.getStringFlag(flagKey);
+    console.log(':: FF isCnpjEnabled com rawListCnpjs:', rawListCnpjs);
 
 
-    // 2. Testa cada identificador (logon e depois documentBase) na sua função que já existe!
-    // O .some() para na primeira que der true (curto-circuito, bem otimizado)
-    const verify = userIdentifiers.some((identifier) =>
-      isValueInList(logonsArray, identifier)
+    // Se a flag não existir, for vazia ou estiver configurada como 'off', bloqueia direto.
+    // O uso do '?.' garante que se rawListCnpjs for nula, o código não quebra.
+    if (!rawListCnpjs || normalizeString(rawListCnpjs) === this.OFF_VARIATION_VALUE) {
+      return false;
+    }
+
+    // Recupera o cnpj
+    const documentBase = currentUser.mainframe?.documentBase;
+    if (!documentBase) return false;
+
+    const currentCnpjRoot = this.normalizeCnpjRoot(documentBase);
+
+    if (!currentCnpjRoot) return false;
+
+    const allowedCnpjs = rawListCnpjs
+      .split(',')
+      .map(cnpj => this.normalizeCnpjRoot(cnpj))
+      .filter(Boolean);
+
+    return allowedCnpjs.includes(currentCnpjRoot);
+  }
+
+  isShowCardEnabled(currentUser: UserContext): boolean {
+    return (
+      this.getBooleanFlag('FF_0202_SHOW_CARDS_ALL')
+      || this.isLogonEnabled('FF_0202_SHOW_CARDS_LOGONS', currentUser)
+      || this.isCnpjEnabled('FF_0202_SHOW_CARDS_CNPJ', currentUser)
     );
-    console.log(":: FF isLogonEnabled com verify = ", verify);
-    return verify;
   }
 
   // Retorna o valor bruto de uma feature flag booleana. Começa como false

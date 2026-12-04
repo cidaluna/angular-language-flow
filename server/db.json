@@ -11,16 +11,40 @@
       "value": false
     },
     {
-      "flag": "FF_0202_SHOW_CARDS",
+      "flag": "FF_0202_SHOW_CARDS_LOGONS",
       "identifier": "variation_on",
       "kind": "string",
-      "value": "Cida, João,PedRO, pri@email.com,teste@teste.com, JCS1234, Bernadete, JCS270926, 33000147000101"
+      "value": "Cida, João,PedRO, pri@email.com,teste@teste.com, JCS1234, Bernadete, JCS270926,"
     },
     {
-      "flag": "FF_0202_SHOW_CARDS",
+      "flag": "FF_0202_SHOW_CARDS_LOGONS",
       "identifier": "variation_off",
       "kind": "string",
       "value": "ofF"
+    },
+    {
+      "flag": "FF_0202_SHOW_CARDS_CNPJ",
+      "identifier": "variation_on",
+      "kind": "string",
+      "value": "11.222.333/0001-81,45678912000155,98.765.432,33444555,12.ABC.345/01DE-35,00044555"
+    },
+    {
+      "flag": "FF_0202_SHOW_CARDS_CNPJ",
+      "identifier": "variation_off",
+      "kind": "string",
+      "value": "ofF"
+    },
+    {
+      "flag": "FF_0202_SHOW_CARDS_ALL",
+      "identifier": "variation_on",
+      "kind": "boolean",
+      "value": true
+    },
+    {
+      "flag": "FF_0202_SHOW_CARDS_ALL",
+      "identifier": "variation_off",
+      "kind": "boolean",
+      "value": false
     }
   ],
   "apiLanguagePreference": [],

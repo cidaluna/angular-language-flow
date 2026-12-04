@@ -30,8 +30,8 @@ export class Home {
   protected readonly currentUser = signal<UserContext>({
     id: '123',
     mainframe: {
-      logon: 'HOM9479', // Não está na flag
-      documentBase: '33000147000101', // Está na flag -> vai liberar!
+      logon: 'HOM5252',
+      documentBase: '11.222.333/0001-81',
     },
   });
   protected items = toSignal(this.store.select(HomeLanguageState.items), { initialValue: [] });
@@ -43,7 +43,7 @@ export class Home {
     initialValue: 'pt-BR',
   });
 
-  protected userName: string = 'Cida Luna';
+  protected userName: string = 'Ci';
   protected messageCount: number = 5;
 
    /**
@@ -167,7 +167,7 @@ export class Home {
 
   // Computed atualiza automaticamente quando as flags terminarem de carregar ou o usuário mudar
   protected readonly canShowCards = computed(() => {
-    return this.ffService.isLogonEnabled('FF_0202_SHOW_CARDS', this.currentUser())
+    return this.ffService.isShowCardEnabled(this.currentUser())
   });
 
   // Computed: só LÊ o estado atual da flag — reage automaticamente
