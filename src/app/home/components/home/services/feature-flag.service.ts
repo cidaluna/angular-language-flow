@@ -71,13 +71,21 @@ export class FeatureFlagService {
 
   // Remove pontuação do CNPJ, padroniza as letras e recupera os 8 primeiros caracteres
   private normalizeCnpjRoot(value: string): string {
+    console.log(":: FF normalizedCnpjRoot original: ", value);
     const normalized = value
       .trim()
       .toLowerCase()
-      .replace(/[./-]/g, '');
+      .replace(/[.\s/-]/g, '');
 
-    const isRoot = /^[A-Z0-9]{8}$/.test(normalized);
-    const isFullCnpj =  /^[A-Z0-9]{12}[0-9]{2}$/.test(normalized);
+    const isRoot = /^[a-z0-9]{8}$/.test(normalized);
+    const isFullCnpj =  /^[a-z0-9]{12}[0-9]{2}$/.test(normalized);
+
+    console.log(":: FF normalizedCnpjRoot normalizado: ", {
+      normalized,
+      length: normalized.length,
+      isRoot,
+      isFullCnpj
+    });
 
     if (!isRoot && !isFullCnpj) {
       return '';

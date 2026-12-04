@@ -30,8 +30,8 @@ export class Home {
   protected readonly currentUser = signal<UserContext>({
     id: '123',
     mainframe: {
-      logon: 'HOM5252',
-      documentBase: '11.222.333/0001-81',
+      logon: 'HOM1152',
+      documentBase: '12.OLT.845/01DE-07',
     },
   });
   protected items = toSignal(this.store.select(HomeLanguageState.items), { initialValue: [] });
